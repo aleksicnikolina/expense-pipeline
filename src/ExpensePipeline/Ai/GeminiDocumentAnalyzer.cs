@@ -42,7 +42,7 @@ public sealed partial class GeminiDocumentAnalyzer(
 
     public async Task<DocumentAnalysis> AnalyzeAsync(Claim claim, byte[] pdf, CancellationToken cancellationToken)
     {
-        for (var attempt = 1; ; attempt++)
+        for (int attempt = 1; ; attempt++)
         {
             await pacer.WaitAsync(cancellationToken);
             try
@@ -51,7 +51,7 @@ public sealed partial class GeminiDocumentAnalyzer(
             }
             catch (TransientException exception) when (attempt < MaxAttempts)
             {
-                var delay = exception.RetryAfter ?? FirstRetryDelay * Math.Pow(2, attempt - 1);
+                TimeSpan delay = exception.RetryAfter ?? FirstRetryDelay * Math.Pow(2, attempt - 1);
                 log($"{exception.Message} Retrying in {delay.TotalSeconds:0} s (attempt {attempt} of {MaxAttempts}).");
                 await Task.Delay(delay, timeProvider, cancellationToken);
             }
@@ -70,8 +70,8 @@ public sealed partial class GeminiDocumentAnalyzer(
 
         try
         {
-            using var response = await httpClient.SendAsync(request, cancellationToken);
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            using HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 throw CreateException(response, body);
@@ -121,7 +121,7 @@ public sealed partial class GeminiDocumentAnalyzer(
 
     private Exception CreateException(HttpResponseMessage response, string body)
     {
-        var status = (int)response.StatusCode;
+        int status = (int)response.StatusCode;
 
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
             || body.Contains("API_KEY_INVALID"))
@@ -155,7 +155,7 @@ public sealed partial class GeminiDocumentAnalyzer(
             return delta;
         }
 
-        var match = RetryDelayPattern().Match(body);
+        Match match = RetryDelayPattern().Match(body);
         return match.Success ? TimeSpan.FromSeconds(int.Parse(match.Groups[1].Value) + 1) : null;
     }
 
@@ -168,8 +168,8 @@ public sealed partial class GeminiDocumentAnalyzer(
     {
         try
         {
-            var parts = JsonNode.Parse(body)?["candidates"]?[0]?["content"]?["parts"]?.AsArray() ?? [];
-            var answer = string.Concat(parts
+            JsonArray parts = JsonNode.Parse(body)?["candidates"]?[0]?["content"]?["parts"]?.AsArray() ?? [];
+            string answer = string.Concat(parts
                 .Where(part => part?["thought"]?.GetValue<bool>() != true)
                 .Select(part => part?["text"]?.GetValue<string>()));
 

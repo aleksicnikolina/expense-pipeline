@@ -8,7 +8,8 @@ public class DuplicateDetectorTests
     [Fact]
     public void Identical_files_are_duplicates_of_each_other()
     {
-        var duplicates = DuplicateDetector.Find([new(8, "A", null), new(9, "B", null), new(23, "A", null)]);
+        IReadOnlyDictionary<int, IReadOnlyList<int>> duplicates =
+            DuplicateDetector.Find([new(8, "A", null), new(9, "B", null), new(23, "A", null)]);
 
         Assert.Equal([23], duplicates[8]);
         Assert.Empty(duplicates[9]);
@@ -22,7 +23,7 @@ public class DuplicateDetectorTests
     public void Different_files_are_duplicates_when_vendor_and_number_match(
         string vendor, string number, bool expected)
     {
-        var duplicates = DuplicateDetector.Find(
+        IReadOnlyDictionary<int, IReadOnlyList<int>> duplicates = DuplicateDetector.Find(
             [new(1, "A", Analysis("KOD LALE", "33311/2026")), new(2, "B", Analysis(vendor, number))]);
 
         Assert.Equal(expected, duplicates[1].Count == 1);
@@ -31,7 +32,8 @@ public class DuplicateDetectorTests
     [Fact]
     public void Documents_without_a_number_are_not_matched_by_vendor()
     {
-        var duplicates = DuplicateDetector.Find([new(1, "A", Analysis("Taxi", "")), new(2, "B", Analysis("Taxi", ""))]);
+        IReadOnlyDictionary<int, IReadOnlyList<int>> duplicates =
+            DuplicateDetector.Find([new(1, "A", Analysis("Taxi", "")), new(2, "B", Analysis("Taxi", ""))]);
 
         Assert.Empty(duplicates[1]);
     }

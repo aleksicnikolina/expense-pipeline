@@ -15,7 +15,7 @@ public class InputTests
             15,Sara,2026-12-15,-20.00,Refund for a returned mouse,document_481.pdf
             """;
 
-        var claims = ClaimsReader.Read(new StringReader(csv));
+        IReadOnlyList<Claim> claims = ClaimsReader.Read(new StringReader(csv));
 
         Assert.Equal(
             [
@@ -36,7 +36,7 @@ public class InputTests
     [Fact]
     public void Env_file_ignores_comments_and_keeps_equals_signs_in_values()
     {
-        var values = PipelineSettings.ParseEnvFile(["# comment", "", "GEMINI_API_KEY = \"abc=123\""]);
+        Dictionary<string, string> values = PipelineSettings.ParseEnvFile(["# comment", "", "GEMINI_API_KEY = \"abc=123\""]);
 
         Assert.Equal("abc=123", Assert.Single(values).Value);
     }

@@ -26,13 +26,13 @@ public class GeminiDocumentAnalyzerTests
     {
         var http = new StubHandler(Success(Answer));
 
-        var analysis = await AnalyzeAsync(http);
+        DocumentAnalysis analysis = await AnalyzeAsync(http);
 
         Assert.Equal(18.5m, analysis.TotalAmount);
         Assert.Equal(ExpenseCategory.Meal, Assert.Single(analysis.LineItems).Category);
         Assert.Equal(BusinessPurpose.Clear, analysis.Purpose);
 
-        var request = Assert.Single(http.Requests);
+        HttpRequestMessage request = Assert.Single(http.Requests);
         Assert.Equal("test-key", Assert.Single(request.Headers.GetValues("x-goog-api-key")));
         Assert.DoesNotContain("test-key", request.RequestUri!.ToString());
     }

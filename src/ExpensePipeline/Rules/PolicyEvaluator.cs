@@ -15,10 +15,10 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
 
     public ClaimResult Evaluate(Claim claim, DocumentAnalysis document, IReadOnlyList<int> duplicateClaimIds)
     {
-        var (decision, reasoning) = Decide(claim, document, duplicateClaimIds);
+        (Decision decision, string reasoning) = Decide(claim, document, duplicateClaimIds);
 
         // Without an exchange rate the claimed amount is the only EUR amount available.
-        var amount = IsInEuro(document) ? document.TotalAmount : claim.AmountEur;
+        decimal amount = IsInEuro(document) ? document.TotalAmount : claim.AmountEur;
 
         return new ClaimResult(claim.Id, MainCategory(document), amount, decision, reasoning);
     }
@@ -26,19 +26,19 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
     private (Decision Decision, string Reasoning) Decide(
         Claim claim, DocumentAnalysis document, IReadOnlyList<int> duplicateClaimIds)
     {
-        var mandatoryReviews = FindMandatoryReviews(document, duplicateClaimIds).ToList();
+        List<ReviewIssue> mandatoryReviews = FindMandatoryReviews(document, duplicateClaimIds).ToList();
         if (mandatoryReviews.Count > 0)
         {
             return (Decision.ManualReview, DescribeReview(mandatoryReviews));
         }
 
-        var violations = FindViolations(claim, document).ToList();
+        List<string> violations = FindViolations(claim, document).ToList();
         if (violations.Count > 0)
         {
             return (Decision.Rejected, JoinIntoSentence(violations));
         }
 
-        var doubts = FindDoubts(document).ToList();
+        List<ReviewIssue> doubts = FindDoubts(document).ToList();
         if (doubts.Count > 0)
         {
             return (Decision.ManualReview, DescribeReview(doubts));
@@ -53,7 +53,7 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
     {
         if (duplicateClaimIds.Count > 0)
         {
-            var ids = string.Join(", ", duplicateClaimIds);
+            string ids = string.Join(", ", duplicateClaimIds);
             yield return new ReviewIssue(
                 $"The same document was also submitted in claim {ids}",
                 "which of these claims, if any, should be paid");
@@ -73,7 +73,7 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
                 "the exchange rate and the claimed EUR amount");
         }
 
-        var itemsTotal = document.LineItems.Sum(item => item.Amount);
+        decimal itemsTotal = document.LineItems.Sum(item => item.Amount);
         if (itemsTotal != document.TotalAmount)
         {
             yield return new ReviewIssue(
@@ -89,14 +89,14 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
             yield return $"The claim is for {Eur(claim.AmountEur)} but the document shows {Eur(document.TotalAmount)}";
         }
 
-        var alcohol = document.LineItems.Where(item => item.IsAlcohol).ToList();
+        List<LineItem> alcohol = document.LineItems.Where(item => item.IsAlcohol).ToList();
         if (alcohol.Count > 0)
         {
             yield return $"Alcohol is not reimbursed ({DescribeItems(alcohol)})";
         }
 
         // Public transport is always approved, so a "personal" flag on it is ignored.
-        var personal = document.LineItems
+        List<LineItem> personal = document.LineItems
             .Where(item => item is { IsPersonal: true, IsAlcohol: false, IsPublicTransport: false })
             .ToList();
         if (personal.Count > 0)
@@ -108,8 +108,8 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
             yield return $"Personal expenses are not reimbursed: {document.PurposeExplanation}";
         }
 
-        var mealTotal = TotalFor(document, ExpenseCategory.Meal);
-        var (mealLimit, mealLimitName) = MealLimit(claim, document);
+        decimal mealTotal = TotalFor(document, ExpenseCategory.Meal);
+        (decimal mealLimit, string mealLimitName) = MealLimit(claim, document);
         if (mealTotal > mealLimit)
         {
             yield return $"The meal total of {Eur(mealTotal)} is over the {Eur(mealLimit)} {mealLimitName}";
@@ -124,7 +124,7 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
 
     private IEnumerable<ReviewIssue> FindDoubts(DocumentAnalysis document)
     {
-        var purchases = PurchaseTotal(document);
+        decimal purchases = PurchaseTotal(document);
         if (purchases > limits.AutoApprovalEur)
         {
             yield return new ReviewIssue(
@@ -150,8 +150,8 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
 
     private string DescribeApproval(DocumentAnalysis document)
     {
-        var category = MainCategory(document);
-        var basis = category switch
+        ExpenseCategory category = MainCategory(document);
+        string basis = category switch
         {
             ExpenseCategory.Meal =>
                 $"The meal total of {Eur(TotalFor(document, category))} is within the policy limit",
@@ -177,7 +177,7 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
         }
 
         // The higher limit needs a client who is really named in the claim, not one the model made up.
-        var isClientNamed = !string.IsNullOrWhiteSpace(document.ClientName)
+        bool isClientNamed = !string.IsNullOrWhiteSpace(document.ClientName)
             && claim.Description.Contains(document.ClientName.Trim(), StringComparison.OrdinalIgnoreCase);
 
         return isClientNamed
@@ -187,7 +187,7 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
 
     private static decimal? PricePerNight(DocumentAnalysis document)
     {
-        var total = TotalFor(document, ExpenseCategory.Accommodation);
+        decimal total = TotalFor(document, ExpenseCategory.Accommodation);
         return total > 0 && document.Nights is > 0 ? total / document.Nights : null;
     }
 

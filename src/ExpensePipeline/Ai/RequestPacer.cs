@@ -11,7 +11,7 @@ public sealed class RequestPacer(int requestsPerMinute, TimeProvider timeProvide
 
     public async Task WaitAsync(CancellationToken cancellationToken)
     {
-        var delay = _nextRequestAt - timeProvider.GetUtcNow();
+        TimeSpan delay = _nextRequestAt - timeProvider.GetUtcNow();
         if (delay > TimeSpan.Zero)
         {
             await Task.Delay(delay, timeProvider, cancellationToken);

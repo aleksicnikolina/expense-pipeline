@@ -12,7 +12,7 @@ public sealed record PipelineSettings(string ApiKey, string Model, int RequestsP
 
     public static PipelineSettings Load(string envFilePath)
     {
-        var fileValues = File.Exists(envFilePath)
+        Dictionary<string, string> fileValues = File.Exists(envFilePath)
             ? ParseEnvFile(File.ReadLines(envFilePath))
             : new Dictionary<string, string>();
 
@@ -21,14 +21,14 @@ public sealed record PipelineSettings(string ApiKey, string Model, int RequestsP
 
     public static PipelineSettings Create(Func<string, string?> getValue)
     {
-        var apiKey = getValue("GEMINI_API_KEY");
+        string? apiKey = getValue("GEMINI_API_KEY");
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new InvalidOperationException(
                 "GEMINI_API_KEY is not set. Add GEMINI_API_KEY=<your key> to a .env file in the repository root, or set the environment variable.");
         }
 
-        var model = getValue("GEMINI_MODEL");
+        string? model = getValue("GEMINI_MODEL");
         return new PipelineSettings(
             apiKey.Trim(),
             string.IsNullOrWhiteSpace(model) ? DefaultModel : model.Trim(),
@@ -54,7 +54,7 @@ public sealed record PipelineSettings(string ApiKey, string Model, int RequestsP
             return DefaultRequestsPerMinute;
         }
 
-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
+        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int parsed) && parsed > 0
             ? parsed
             : throw new InvalidOperationException("GEMINI_REQUESTS_PER_MINUTE must be a positive whole number.");
     }

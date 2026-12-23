@@ -24,7 +24,7 @@ public class PolicyEvaluatorTests
     public void Client_meal_has_a_higher_limit_only_when_the_client_is_named(
         string description, string? clientName, decimal amount, Decision expected)
     {
-        var document = Document(Item(amount, Meal)) with { IsClientMeal = true, ClientName = clientName };
+        DocumentAnalysis document = Document(Item(amount, Meal)) with { IsClientMeal = true, ClientName = clientName };
 
         AssertDecision(expected, Evaluate(document, description: description));
     }
@@ -40,9 +40,9 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Hotel_limit_applies_to_the_room_only()
     {
-        var document = Document(Item(110, Accommodation), Item(20, Meal), Item(10, Transport)) with { Nights = 1 };
+        DocumentAnalysis document = Document(Item(110, Accommodation), Item(20, Meal), Item(10, Transport)) with { Nights = 1 };
 
-        var result = Evaluate(document);
+        ClaimResult result = Evaluate(document);
 
         AssertDecision(Decision.Approved, result);
         Assert.Equal(Accommodation, result.Category);
@@ -59,7 +59,7 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Alcohol_is_rejected()
     {
-        var result = Evaluate(Document(Item(22, Meal) with { Description = "Draft beer", IsAlcohol = true }));
+        ClaimResult result = Evaluate(Document(Item(22, Meal) with { Description = "Draft beer", IsAlcohol = true }));
 
         AssertDecision(Decision.Rejected, result);
         Assert.Contains("Draft beer", result.Reasoning);
@@ -81,7 +81,7 @@ public class PolicyEvaluatorTests
     [InlineData(BusinessPurpose.Personal)]
     public void Public_transport_is_approved_whatever_the_purpose(BusinessPurpose purpose)
     {
-        var ticket = Item(30, Transport) with { IsPublicTransport = true, IsPersonal = true };
+        LineItem ticket = Item(30, Transport) with { IsPublicTransport = true, IsPersonal = true };
 
         AssertDecision(Decision.Approved, Evaluate(Document(ticket) with { Purpose = purpose }));
     }
@@ -89,9 +89,9 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Amount_mismatch_is_rejected_and_reports_the_document_amount()
     {
-        var ticket = Item(10, Transport) with { IsPublicTransport = true };
+        LineItem ticket = Item(10, Transport) with { IsPublicTransport = true };
 
-        var result = Evaluate(Document(ticket), claimedAmount: 30);
+        ClaimResult result = Evaluate(Document(ticket), claimedAmount: 30);
 
         AssertDecision(Decision.Rejected, result);
         Assert.Equal(10m, result.AmountEur);
@@ -100,7 +100,7 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Credit_note_goes_to_manual_review()
     {
-        var result = Evaluate(Document(Item(-20, Equipment)));
+        ClaimResult result = Evaluate(Document(Item(-20, Equipment)));
 
         AssertDecision(Decision.ManualReview, result);
         Assert.Equal(Equipment, result.Category);
@@ -110,7 +110,7 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Duplicate_goes_to_manual_review_even_when_it_also_breaks_a_rule()
     {
-        var result = Evaluate(Document(Item(95, Meal)), duplicates: [23]);
+        ClaimResult result = Evaluate(Document(Item(95, Meal)), duplicates: [23]);
 
         AssertDecision(Decision.ManualReview, result);
         Assert.Contains("claim 23", result.Reasoning);
@@ -123,7 +123,7 @@ public class PolicyEvaluatorTests
     [Fact]
     public void Foreign_currency_goes_to_manual_review_with_the_claimed_amount()
     {
-        var result = Evaluate(Document(Item(2000, Meal)) with { Currency = "RSD" }, claimedAmount: 17);
+        ClaimResult result = Evaluate(Document(Item(2000, Meal)) with { Currency = "RSD" }, claimedAmount: 17);
 
         AssertDecision(Decision.ManualReview, result);
         Assert.Equal(17m, result.AmountEur);

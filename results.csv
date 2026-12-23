@@ -1,0 +1,41 @@
+id,category,amount_eur,decision,reasoning
+1,meal,22.00,REJECTED,"Alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l)."
+2,software,480.00,MANUAL_REVIEW,"Equipment, software and services total 480.00 EUR, over the 200.00 EUR automatic approval limit. Reviewer should check whether the purchase was needed and agreed in advance."
+3,accommodation,110.00,APPROVED,"The accommodation costs 110.00 EUR per night, within the 120.00 EUR limit. The receipt for a single room overnight stay supports the stated conference trip to Belgrade."
+4,meal,60.00,APPROVED,"The meal total of 60.00 EUR is within the policy limit. The receipt from Terasa Restaurant shows lunch items ordered at 13:20 on a workday, matching the business lunch with the client."
+5,services,150.00,APPROVED,The 150.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice for conference room rental supports the stated business purpose of a client presentation.
+6,meal,25.00,APPROVED,The meal total of 25.00 EUR is within the policy limit. The receipt shows lunch items purchased at a bistro during a workday lunchtime.
+7,software,80.00,APPROVED,The 80.00 EUR purchase is within the 200.00 EUR automatic approval limit. The software license matches the stated description and is a plausible work tool.
+8,meal,18.00,MANUAL_REVIEW,"The same document was also submitted in claim 23. Reviewer should check which of these claims, if any, should be paid."
+9,meal,95.00,REJECTED,The meal total of 95.00 EUR is over the 80.00 EUR limit for a meal with a client.
+10,equipment,90.00,REJECTED,"Personal expenses are not reimbursed (Wireless game controller, Video game, sports simulation)."
+11,services,60.00,MANUAL_REVIEW,The business purpose is not clear: The description is too vague to determine the specific work reason for the services. Reviewer should check with the employee what the expense was for.
+12,equipment,200.00,APPROVED,The 200.00 EUR purchase is within the 200.00 EUR automatic approval limit. The receipt for a mechanical keyboard and wireless mouse matches the claim for computer peripherals.
+13,transport,10.00,REJECTED,The claim is for 30.00 EUR but the document shows 10.00 EUR.
+14,software,49.00,APPROVED,The 49.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice is for an icon pack license supporting UI design work.
+15,equipment,-20.00,MANUAL_REVIEW,The document is a credit note for -20.00 EUR. Reviewer should check whether the original expense was reimbursed and must be offset.
+16,accommodation,115.00,APPROVED,"The accommodation costs 115.00 EUR per night, within the 120.00 EUR limit. The invoice is for a single room night matching the trade fair business trip."
+17,accommodation,140.00,APPROVED,"The accommodation costs 110.00 EUR per night, within the 120.00 EUR limit. The invoice for accommodation, dinner, and parking matches the stated business trip to Belgrade."
+18,equipment,450.00,MANUAL_REVIEW,"Equipment, software and services total 450.00 EUR, over the 200.00 EUR automatic approval limit. Reviewer should check whether the purchase was needed and agreed in advance."
+19,meal,24.80,APPROVED,"The meal total of 24.80 EUR is within the policy limit. The receipt shows lunch items purchased at midday, matching the stated client meeting description."
+20,transport,14.00,APPROVED,The 14.00 EUR expense matches the claim and has a business purpose. The receipt shows a daytime taxi ride that supports the employee's travel to a meeting.
+21,services,40.00,MANUAL_REVIEW,"The same document was also submitted in claim 25. Reviewer should check which of these claims, if any, should be paid."
+22,accommodation,300.00,REJECTED,"The accommodation costs 150.00 EUR per night, over the 120.00 EUR limit."
+23,meal,18.00,MANUAL_REVIEW,"The same document was also submitted in claim 8. Reviewer should check which of these claims, if any, should be paid."
+24,transport,9.00,APPROVED,Public transport is always approved. The receipt for an airport bus ticket matches the travel description.
+25,services,40.00,MANUAL_REVIEW,"The same document was also submitted in claim 21. Reviewer should check which of these claims, if any, should be paid."
+26,services,150.00,APPROVED,The 150.00 EUR purchase is within the 200.00 EUR automatic approval limit. The online course and technical book match the stated professional development reason.
+27,services,100.00,APPROVED,The 100.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice is for contract translation which is supported by the work description.
+28,meal,40.00,REJECTED,The meal total of 40.00 EUR is over the 30.00 EUR limit.
+29,other,45.00,MANUAL_REVIEW,"The business purpose is not clear: The description only says Expenses, which is too vague to determine a specific work reason. Reviewer should check with the employee what the expense was for."
+30,equipment,530.00,MANUAL_REVIEW,"Equipment, software and services total 530.00 EUR, over the 200.00 EUR automatic approval limit. Reviewer should check whether the purchase was needed and agreed in advance."
+31,services,35.00,APPROVED,The 35.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice for a coworking day pass matches the workday description in Ljubljana.
+32,transport,12.00,APPROVED,Public transport is always approved. The bus ticket from Novi Sad to Belgrade matches the stated client meeting purpose.
+33,transport,12.00,MANUAL_REVIEW,"The business purpose is not clear: The taxi ride is at 03:10 in the middle of the night, making the business meeting purpose doubtful. Reviewer should check with the employee what the expense was for."
+34,equipment,150.00,APPROVED,"The 150.00 EUR purchase is within the 200.00 EUR automatic approval limit. The receipt for a 24"" Full HD monitor supports the stated work purpose."
+35,software,-12.00,MANUAL_REVIEW,The document is a credit note for -12.00 EUR. Reviewer should check whether the original expense was reimbursed and must be offset.
+36,services,120.00,APPROVED,"The 120.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice is for a workshop room rental, which matches the team workshop description."
+37,transport,59.90,APPROVED,Public transport is always approved. The train ticket from Berlin to Hamburg supports the stated client visit purpose.
+38,software,12.00,APPROVED,The 12.00 EUR purchase is within the 200.00 EUR automatic approval limit. The invoice is for a monthly software subscription which matches the stated note-taking tool purpose.
+39,transport,30.00,APPROVED,Public transport is always approved. The receipt is for a monthly public transport pass matching the stated commute purpose.
+40,meal,6.00,APPROVED,The meal total of 6.00 EUR is within the policy limit. The receipt shows breakfast items purchased during a business trip.
