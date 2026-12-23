@@ -64,5 +64,3 @@ manual review and the run continues.
 I would keep a golden set: these 40 claims with a category, amount and decision confirmed by a person. Every change to the
 prompt or model would run against it several times, because answers can vary. Any new wrong approval would block the change,
 and other differences would be reviewed by hand. The policy rules are already covered by unit tests.
-
----

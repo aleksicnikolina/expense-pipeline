@@ -56,6 +56,15 @@ public class PolicyEvaluatorTests
     public void Accommodation_is_checked_per_night(int? nights, Decision expected) =>
         AssertDecision(expected, Evaluate(Document(Item(300, Accommodation)) with { Nights = nights }));
 
+    [Theory]
+    [InlineData(100, 140, Decision.ManualReview)]
+    [InlineData(100, 120, Decision.Approved)]
+    [InlineData(110, 140, Decision.Rejected)]
+    public void Average_price_does_not_hide_an_expensive_night(decimal first, decimal second, Decision expected) =>
+        AssertDecision(
+            expected,
+            Evaluate(Document(Item(first, Accommodation), Item(second, Accommodation)) with { Nights = 2 }));
+
     [Fact]
     public void Alcohol_is_rejected()
     {

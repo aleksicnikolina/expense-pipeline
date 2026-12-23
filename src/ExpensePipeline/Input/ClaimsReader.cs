@@ -17,7 +17,24 @@ public static class ClaimsReader
     {
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
         csv.Context.RegisterClassMap<ClaimMap>();
-        return csv.GetRecords<Claim>().ToList();
+        List<Claim> claims = csv.GetRecords<Claim>().ToList();
+        EnsureUniqueIds(claims);
+
+        return claims;
+    }
+
+    private static void EnsureUniqueIds(IEnumerable<Claim> claims)
+    {
+        List<int> repeatedIds = claims
+            .GroupBy(claim => claim.Id)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToList();
+
+        if (repeatedIds.Count > 0)
+        {
+            throw new InvalidOperationException($"Claim ids must be unique. Repeated: {string.Join(", ", repeatedIds)}.");
+        }
     }
 
     private sealed class ClaimMap : ClassMap<Claim>

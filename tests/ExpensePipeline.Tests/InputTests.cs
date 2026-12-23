@@ -26,6 +26,18 @@ public class InputTests
     }
 
     [Fact]
+    public void Claims_with_a_repeated_id_are_refused()
+    {
+        const string csv = """
+            id,employee,submitted_date,amount_eur,description,document
+            1,Ana,2026-12-04,20.00,Lunch,document_1.pdf
+            1,Ana,2026-12-05,25.00,Lunch,document_2.pdf
+            """;
+
+        Assert.Throws<InvalidOperationException>(() => ClaimsReader.Read(new StringReader(csv)));
+    }
+
+    [Fact]
     public void Policy_with_a_missing_limit_is_refused()
     {
         const string json = """{ "limits": { "mealEur": 30 }, "rules": [] }""";

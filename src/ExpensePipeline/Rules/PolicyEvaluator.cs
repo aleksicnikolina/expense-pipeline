@@ -146,6 +146,13 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
                 "The number of nights could not be determined",
                 $"that the price per night is at most {Eur(limits.AccommodationPerNightEur)}");
         }
+        else if (AverageMayHideExpensiveNight(document))
+        {
+            yield return new ReviewIssue(
+                $"The average price per night is within the {Eur(limits.AccommodationPerNightEur)} limit, "
+                    + "but one of the nights may cost more",
+                "the price of each night");
+        }
     }
 
     private string DescribeApproval(DocumentAnalysis document)
@@ -189,6 +196,16 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
     {
         decimal total = TotalFor(document, ExpenseCategory.Accommodation);
         return total > 0 && document.Nights is > 0 ? total / document.Nights : null;
+    }
+
+    // Only an item above the limit can hide an expensive night, for example nights of 100 and 140 EUR.
+    private bool AverageMayHideExpensiveNight(DocumentAnalysis document)
+    {
+        List<LineItem> items = document.LineItems
+            .Where(item => item.Category == ExpenseCategory.Accommodation)
+            .ToList();
+
+        return items.Count > 1 && items.Any(item => item.Amount > limits.AccommodationPerNightEur);
     }
 
     private static decimal PurchaseTotal(DocumentAnalysis document) =>
