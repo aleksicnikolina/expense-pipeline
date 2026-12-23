@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CsvHelper;
 using ExpensePipeline.Domain;
 using ExpensePipeline.Input;
 
@@ -23,6 +24,17 @@ public class InputTests
                 new Claim(15, "Sara", new DateOnly(2026, 12, 15), -20m, "Refund for a returned mouse", "document_481.pdf")
             ],
             claims);
+    }
+
+    [Fact]
+    public void Amount_with_a_decimal_comma_is_refused()
+    {
+        const string csv = """
+            id,employee,submitted_date,amount_eur,description,document
+            1,Ana,2026-12-04,"22,50",Lunch,document_1.pdf
+            """;
+
+        Assert.ThrowsAny<CsvHelperException>(() => ClaimsReader.Read(new StringReader(csv)));
     }
 
     [Fact]

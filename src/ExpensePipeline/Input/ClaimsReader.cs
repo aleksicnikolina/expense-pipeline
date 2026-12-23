@@ -44,7 +44,9 @@ public static class ClaimsReader
             Parameter("Id").Name("id");
             Parameter("Employee").Name("employee");
             Parameter("SubmittedDate").Name("submitted_date");
-            Parameter("AmountEur").Name("amount_eur");
+            // No thousands separators: "22,50" must be refused, not read as 2250.
+            Parameter("AmountEur").Name("amount_eur")
+                .TypeConverterOption.NumberStyles(NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint);
             Parameter("Description").Name("description");
             Parameter("Document").Name("document");
         }

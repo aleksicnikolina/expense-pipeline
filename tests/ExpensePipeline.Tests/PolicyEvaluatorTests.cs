@@ -130,6 +130,10 @@ public class PolicyEvaluatorTests
         AssertDecision(Decision.ManualReview, Evaluate(Document(Item(20, Meal)) with { TotalAmount = 25 }));
 
     [Fact]
+    public void Document_without_items_goes_to_manual_review() =>
+        AssertDecision(Decision.ManualReview, Evaluate(Document()));
+
+    [Fact]
     public void Foreign_currency_goes_to_manual_review_with_the_claimed_amount()
     {
         ClaimResult result = Evaluate(Document(Item(2000, Meal)) with { Currency = "RSD" }, claimedAmount: 17);

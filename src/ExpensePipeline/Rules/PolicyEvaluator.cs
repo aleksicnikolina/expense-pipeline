@@ -74,7 +74,13 @@ public sealed class PolicyEvaluator(PolicyLimits limits)
         }
 
         decimal itemsTotal = document.LineItems.Sum(item => item.Amount);
-        if (itemsTotal != document.TotalAmount)
+        if (document.LineItems.Count == 0)
+        {
+            yield return new ReviewIssue(
+                "No line items could be read from the document",
+                "what was bought and the total on the document");
+        }
+        else if (itemsTotal != document.TotalAmount)
         {
             yield return new ReviewIssue(
                 $"The line items add up to {Eur(itemsTotal)} but the document total is {Eur(document.TotalAmount)}",
