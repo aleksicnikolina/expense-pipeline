@@ -25,7 +25,7 @@ public sealed record PipelineSettings(string ApiKey, string Model, int RequestsP
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new InvalidOperationException(
-                "GEMINI_API_KEY is not set. Copy .env.example to .env and add your key, or set the environment variable.");
+                "GEMINI_API_KEY is not set. Add GEMINI_API_KEY=<your key> to a .env file in the repository root, or set the environment variable.");
         }
 
         var model = getValue("GEMINI_MODEL");
